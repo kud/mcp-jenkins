@@ -681,10 +681,15 @@ describe("trigger", () => {
         "queueUrl": "https://jenkins.example.com/queue/item/42/",
       }
     `)
-    const post = fake.requests.find((r) =>
-      r.path.endsWith("/buildWithParameters"),
+    const post = fake.requests.find(
+      (r) => r.path.endsWith("/build") && r.body !== undefined,
     )
-    expect(post?.body).toBe("ENV=prod&DRY_RUN=false")
+    expect(JSON.parse(new URLSearchParams(post!.body).get("json")!)).toEqual({
+      parameter: [
+        { name: "ENV", value: "prod" },
+        { name: "DRY_RUN", value: false },
+      ],
+    })
   })
 
   it("lets Jenkins fill defaults when asked", async () => {

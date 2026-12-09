@@ -246,6 +246,19 @@ const text = (
   })
 const notFound = () => text("Not Found", 404)
 
+// /build answers 400 on a parameterized job unless the posted form carries the
+// `parameter` array the build page submits inside `json`.
+const submittedParameters = (body?: string): boolean => {
+  if (!body) return false
+  const json = new URLSearchParams(body).get("json")
+  if (!json) return false
+  try {
+    return Array.isArray(JSON.parse(json)?.parameter)
+  } catch {
+    return false
+  }
+}
+
 export interface FakeJenkins {
   jobs: FakeJob[]
   requests: FakeRequest[]
@@ -467,7 +480,7 @@ export const installFakeJenkins = (
       return text("")
     if (r === "createItem") return text("")
     if (r === "build" || r === "buildWithParameters") {
-      if (r === "build" && job.parameters?.length)
+      if (r === "build" && job.parameters?.length && !submittedParameters(body))
         return text("Nothing is submitted", 400)
       return text("", 201, { location: `${BASE_URL}/queue/item/42/` })
     }

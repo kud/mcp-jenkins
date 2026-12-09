@@ -34,13 +34,60 @@ describe("triggerBuild", () => {
     expect(fake.requests.some((r) => r.method === "POST")).toBe(false)
   })
 
-  it("posts a form body to buildWithParameters, stringifying values", async () => {
+  it("posts every parameter as the build form's json payload", async () => {
     const fake = installFakeJenkins()
     await triggerBuild(makeClient(), "deploy", { ENV: "prod", DRY_RUN: false })
     const post = fake.requests.find((r) => r.method === "POST")!
-    expect(new URL(post.url).pathname).toBe("/job/deploy/buildWithParameters")
+    expect(new URL(post.url).pathname).toBe("/job/deploy/build")
+    expect(new URL(post.url).searchParams.get("delay")).toBeNull()
     expect(post.headers["content-type"]).toBe("application/x-www-form-urlencoded")
-    expect(post.body).toBe("ENV=prod&DRY_RUN=false")
+    const form = new URLSearchParams(post.body)
+    expect([...form.keys()]).toEqual(["json"])
+    expect(JSON.parse(form.get("json")!)).toEqual({
+      parameter: [
+        { name: "ENV", value: "prod" },
+        { name: "DRY_RUN", value: false },
+      ],
+    })
+  })
+
+  it("keeps a list parameter a list, so checkbox parameters are not emptied", async () => {
+    const fake = installFakeJenkins([
+      {
+        segments: ["multi"],
+        _class: "org.jenkinsci.plugins.workflow.job.WorkflowJob",
+        parameters: [
+          {
+            _class: "hudson.model.StringParameterDefinition",
+            name: "BRANCH",
+            type: "StringParameterDefinition",
+            defaultParameterValue: { value: "main" },
+          },
+          {
+            _class: "pt_checkbox",
+            name: "PLATFORM",
+            type: "pt_checkbox",
+            description: "Platforms",
+            defaultParameterValue: { value: "" },
+            choices: ["web", "admin"],
+          },
+        ],
+        builds: [],
+      },
+    ])
+
+    await triggerBuild(makeClient(), "multi", {
+      BRANCH: "release-1",
+      PLATFORM: ["web", "admin"],
+    })
+
+    const post = fake.requests.find((r) => r.method === "POST")!
+    const form = new URLSearchParams(post.body)
+    expect(form.has("PLATFORM")).toBe(false)
+    expect(JSON.parse(form.get("json")!).parameter).toEqual([
+      { name: "BRANCH", value: "release-1" },
+      { name: "PLATFORM", value: ["web", "admin"] },
+    ])
   })
 
   it("throws instead of returning a null queueUrl when Jenkins gives no Location", async () => {
