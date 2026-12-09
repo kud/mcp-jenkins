@@ -3,6 +3,43 @@ import { Errors } from "../common/index.js"
 import { statusOf } from "./errors.js"
 import { fetchParameterDefinitions } from "./jobs.js"
 
+// A form POST to a job endpoint, which the core does not expose: it only ships
+// triggerBuild (/build, no body) and triggerBuildWithParameters
+// (/buildWithParameters, plain fields only).
+interface FormPoster {
+  _post: (
+    path: string,
+    opts: { contentType?: string; body?: string },
+  ) => Promise<Response>
+}
+
+// The build page does not post one field per parameter. It serialises the
+// whole parameter block into a single `json` field and posts it to /build,
+// which ParametersDefinitionProperty._doBuild parses. /buildWithParameters
+// never reads `json` at all -- it calls ParameterDefinition.createValue(req)
+// for each definition, so a checkbox style parameter carrying a list has no
+// field to arrive in, and it and a branch selector alike fall back to the
+// job's defaults without an error: the build queues happily on what it was
+// never told. Same endpoint and payload as the page is the only shape that
+// carries every parameter type.
+const postBuildForm = async (
+  client: JenkinsClient,
+  jobName: string,
+  body: string,
+): Promise<{ location: string | null }> => {
+  const post = (client as unknown as Partial<FormPoster>)._post
+  if (typeof post !== "function")
+    throw Errors.unexpected(
+      "The Jenkins client no longer exposes the form POST trigger_build needs",
+    )
+  const path = await client.resolveJobPath(jobName)
+  const res = await post.call(client, `${path}/build`, {
+    contentType: "application/x-www-form-urlencoded",
+    body,
+  })
+  return { location: res.headers.get("location") }
+}
+
 export const triggerBuild = async (
   client: JenkinsClient,
   jobName: string,
@@ -57,12 +94,20 @@ export const triggerBuild = async (
 
   let res: { location: string | null }
   try {
+    // Every parameter travels inside one `json` field as
+    // {"parameter":[{"name":…,"value":…}]}: a list stays a list, which is
+    // what a checkbox style parameter needs.
+    const jsonPayload = {
+      parameter: Object.entries(passed).map(([name, value]) => ({
+        name,
+        value: Array.isArray(value) ? value.map((item) => String(item)) : value,
+      })),
+    }
     res = isParameterized
-      ? await client.triggerBuildWithParameters(
+      ? await postBuildForm(
+          client,
           jobName,
-          Object.fromEntries(
-            Object.entries(passed).map(([k, v]) => [k, String(v)]),
-          ),
+          new URLSearchParams({ json: JSON.stringify(jsonPayload) }).toString(),
         )
       : await client.triggerBuild(jobName)
   } catch (err) {
