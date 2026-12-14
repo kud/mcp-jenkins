@@ -1,0 +1,13 @@
+name: Leak check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  leak-check:
+    uses: kud/.github/.github/workflows/leak-check.yml@9b63e38a6f7c6e087881954ff86ddf652e97ffe8
