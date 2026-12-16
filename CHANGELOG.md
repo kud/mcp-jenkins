@@ -4,6 +4,28 @@ All notable changes to this project are documented here.
 
 ---
 
+## [4.0.1] — 2026-12-16
+
+### 🐛 Bug Fixes
+
+- **A stop or delete no longer claims success when you are signed out.** Jenkins answers with its login page and does nothing; the tools reported `stopped` or `deleted` all the same. They now fail with `AUTH_FAILED` ([#ea73692](https://github.com/kud/mcp-jenkins/commit/ea73692c075180c6ae70d052ce1c568fc9dc0df0)).
+- A stop, delete or trigger that times out now says that Jenkins may still have acted on it, so check before sending it again ([#ea73692](https://github.com/kud/mcp-jenkins/commit/ea73692c075180c6ae70d052ce1c568fc9dc0df0)).
+
+### 🔒 Security
+
+- **Tool arguments are checked before anything is sent.** A crafted build number such as `7/../../../other/doDelete?x=` could reach another job's URL; it is now refused, as are unsafe job names, artifact paths and queue ids ([#bed9200](https://github.com/kud/mcp-jenkins/commit/bed920092bad07c859f6af952d0e2c106a60e4a6)).
+- `MCP_JENKINS_ALLOW_TOOLS` and `MCP_JENKINS_BLOCK_TOOLS` now stop a hidden tool from being called, not only from being listed ([#bed9200](https://github.com/kud/mcp-jenkins/commit/bed920092bad07c859f6af952d0e2c106a60e4a6)).
+
+<details>
+<summary>🔧 Internal changes (6 commits)</summary>
+
+- Moved `@kud/jenkins` to 2.9.0 as an exact version, and made the test server answer replays like Jenkins ([#d149005](https://github.com/kud/mcp-jenkins/commit/d14900520ebf902a670086ef258a939f198b60d1), [#1fd3b44](https://github.com/kud/mcp-jenkins/commit/1fd3b444a1e01e0e2ec97acab6d9d74a1f6ffdc4)).
+- Refreshed the icon, homepage and assets, and added a shared leak check ([#d9180b2](https://github.com/kud/mcp-jenkins/commit/d9180b2ecd7f04aede722912b2fe7f87ba5c2bb5), [#e16a53d](https://github.com/kud/mcp-jenkins/commit/e16a53dda31bb1d995e73c6d3dda3cd1f6352428), [#0b996af](https://github.com/kud/mcp-jenkins/commit/0b996af9ce256716cfdb73f150d447fb653c7e6f), [#8345f6d](https://github.com/kud/mcp-jenkins/commit/8345f6d686d26906f73842beaee3f4627677c76e)).
+
+</details>
+
+---
+
 ## [4.0.0] — 2026-11-10
 
 ### 💥 Breaking Changes
