@@ -22,7 +22,7 @@ const isTimeout = (err: unknown): boolean => {
   return (
     !statusOf(err) &&
     typeof e?.message === "string" &&
-    /\baborted\b|timed? ?out/i.test(e.message)
+    /\baborted\b|timed? ?out|no answer within|no data received for/i.test(e.message)
   )
 }
 
@@ -31,6 +31,7 @@ const isTimeout = (err: unknown): boolean => {
 export const toMcpError = (err: unknown): unknown => {
   if (err instanceof McpError) return err
   if (statusOf(err) === 401) return Errors.authFailed()
-  if (isTimeout(err)) return Errors.timeout()
+  if (isTimeout(err))
+    return Errors.timeout(/may still have acted/.test((err as Error).message))
   return err
 }

@@ -63,6 +63,43 @@ describe("error mapping", () => {
     await expect(toolHandlers.jenkins_get_plugins(client, {})).rejects.toMatchObject({ code: "TIMEOUT" })
   })
 
+  it("turns a response that stops halfway into TIMEOUT", async () => {
+    const fake = installFakeJenkins()
+    fake.fetch.mockImplementation(
+      async () => new Response(new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode("{")) })),
+    )
+    const client = createJenkinsClient({ JENKINS_URL: BASE_URL, JENKINS_ANONYMOUS: true, JENKINS_TIMEOUT_MS: 50 })
+    await expect(toolHandlers.jenkins_get_plugins(client, {})).rejects.toMatchObject({ code: "TIMEOUT" })
+  })
+
+  it("warns that a write that timed out may have gone through", async () => {
+    const fake = installFakeJenkins()
+    fake.fetch.mockImplementation(async (_url: unknown, init?: RequestInit) => {
+      if (init?.method !== "POST") return new Response("", { status: 404 })
+      throw new DOMException("This operation was aborted", "AbortError")
+    })
+    const client = createJenkinsClient({ JENKINS_URL: BASE_URL, JENKINS_ANONYMOUS: true, JENKINS_TIMEOUT_MS: 30000 })
+    await expect(toolHandlers.jenkins_stop_build(client, { jobName: "app", buildNumber: 7 })).rejects.toMatchObject({
+      code: "TIMEOUT",
+      message: expect.stringContaining("may still have acted"),
+    })
+  })
+
+  it.each([
+    ["jenkins_stop_build", { jobName: "app", buildNumber: 7 }],
+    ["jenkins_delete_build", { jobName: "app", buildNumber: 7 }],
+    ["jenkins_delete_job", { jobName: "app", confirm: true }],
+  ])("%s fails with AUTH_FAILED when Jenkins answers with its login page", async (tool, input) => {
+    const fake = installFakeJenkins()
+    fake.fetch.mockImplementation(async (_url: unknown, init?: RequestInit) =>
+      init?.method === "POST"
+        ? new Response(null, { status: 302, headers: { location: "/login?from=%2F" } })
+        : new Response("", { status: 404 }),
+    )
+    const client = createJenkinsClient({ JENKINS_URL: BASE_URL, JENKINS_ANONYMOUS: true, JENKINS_TIMEOUT_MS: 30000 })
+    await expect(toolHandlers[tool](client, input)).rejects.toMatchObject({ code: "AUTH_FAILED" })
+  })
+
   it("passes McpErrors and unknown errors through", () => {
     const own = new McpError("X", "x")
     expect(toMcpError(own)).toBe(own)
