@@ -23,7 +23,14 @@ export const Errors = {
       `Build ${build} not found for job ${job}`,
       404,
     ),
-  timeout: () => new McpError("TIMEOUT", "Jenkins request timed out.", 504),
+  timeout: (mayHaveActed = false) =>
+    new McpError(
+      "TIMEOUT",
+      mayHaveActed
+        ? "Jenkins request timed out. Jenkins may still have acted on it: check before sending it again."
+        : "Jenkins request timed out.",
+      504,
+    ),
   artifactNotFound: (path: string) =>
     new McpError("ARTIFACT_NOT_FOUND", `Artifact not found: ${path}`, 404),
   invalidInput: (message: string) =>
