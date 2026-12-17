@@ -12,6 +12,7 @@ import {
   guardToolResultText,
   McpError,
   loadAllJenkinsInstances,
+  loadDiagnosisDetail,
   loadToolFilter,
   getInstanceNames,
   CliArgs,
@@ -139,6 +140,11 @@ Tool Filtering (via environment variables):
   MCP_JENKINS_BLOCK_TOOLS=<tool1>,<tool2>  Blocklist — hide these tools
   If both are set, MCP_JENKINS_ALLOW_TOOLS takes precedence.
 
+Diagnosis Detail (via environment variable):
+  MCP_JENKINS_DIAGNOSIS_DETAIL=names  jenkins_diagnose_build returns names, counts
+  and error types, without log text or error messages. Default: full.
+  It covers that tool only: block the others with MCP_JENKINS_BLOCK_TOOLS.
+
 Examples:
   # Bearer token auth (via CLI)
   mcp-jenkins --url https://jenkins.example.com --bearer-token abc123
@@ -192,6 +198,7 @@ const clients = new Map<string, JenkinsClient>()
 let defaultInstance: string
 
 try {
+  logger.info("Diagnosis detail", { detail: loadDiagnosisDetail() })
   const instances = loadAllJenkinsInstances(cliArgs)
   for (const [name, env] of instances) {
     clients.set(name, createJenkinsClient(env))
@@ -207,7 +214,7 @@ try {
   }
   defaultInstance = instances.keys().next().value as string
 } catch (error: any) {
-  logger.error("Failed to initialize Jenkins clients", { error: error.message })
+  logger.error("Failed to start", { error: error.message })
   process.exit(1)
 }
 

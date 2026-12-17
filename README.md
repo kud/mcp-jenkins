@@ -86,17 +86,18 @@ time curl -u user:token 'https://pipeline.yourcompany.com/job/my-job/api/json'
 
 ### Environment variables
 
-| Variable                   | Description                                                                       | Default          |
-| -------------------------- | --------------------------------------------------------------------------------- | ---------------- |
-| `MCP_JENKINS_URL`          | Jenkins server URL. Comma-separated to connect to several instances.              | Required         |
-| `MCP_JENKINS_USER`         | Username for Basic auth, positional alongside the URL values.                     | None             |
-| `MCP_JENKINS_API_TOKEN`    | API token for Basic auth, positional alongside the URL values.                    | None             |
-| `MCP_JENKINS_BEARER_TOKEN` | Bearer token for token-based auth, instead of Basic auth.                         | None             |
-| `MCP_JENKINS_ANONYMOUS`    | `true` for a Jenkins instance that needs no authentication.                       | `false`          |
-| `MCP_JENKINS_TIMEOUT_MS`   | Per-request deadline in milliseconds, applied to every instance.                  | `30000`          |
-| `MCP_JENKINS_INSTANCES`    | Comma-separated instance names, pairing each name with a URL position.            | Hostname per URL |
-| `MCP_JENKINS_ALLOW_TOOLS`  | Comma-separated tool names: expose only these tools.                              | All tools        |
-| `MCP_JENKINS_BLOCK_TOOLS`  | Comma-separated tool names: hide these tools (ignored when the allowlist is set). | All tools        |
+| Variable                       | Description                                                                                                                                   | Default          |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `MCP_JENKINS_URL`              | Jenkins server URL. Comma-separated to connect to several instances.                                                                          | Required         |
+| `MCP_JENKINS_USER`             | Username for Basic auth, positional alongside the URL values.                                                                                 | None             |
+| `MCP_JENKINS_API_TOKEN`        | API token for Basic auth, positional alongside the URL values.                                                                                | None             |
+| `MCP_JENKINS_BEARER_TOKEN`     | Bearer token for token-based auth, instead of Basic auth.                                                                                     | None             |
+| `MCP_JENKINS_ANONYMOUS`        | `true` for a Jenkins instance that needs no authentication.                                                                                   | `false`          |
+| `MCP_JENKINS_TIMEOUT_MS`       | Per-request deadline in milliseconds, applied to every instance.                                                                              | `30000`          |
+| `MCP_JENKINS_INSTANCES`        | Comma-separated instance names, pairing each name with a URL position.                                                                        | Hostname per URL |
+| `MCP_JENKINS_ALLOW_TOOLS`      | Comma-separated tool names: expose only these tools.                                                                                          | All tools        |
+| `MCP_JENKINS_BLOCK_TOOLS`      | Comma-separated tool names: hide these tools (ignored when the allowlist is set).                                                             | All tools        |
+| `MCP_JENKINS_DIAGNOSIS_DETAIL` | `names`: `jenkins_diagnose_build` leaves out log text and error messages. [What it does not cover](docs/configuration.mdx#-diagnosis-detail). | `full`           |
 
 ### Tools
 

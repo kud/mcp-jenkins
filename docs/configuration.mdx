@@ -99,6 +99,36 @@ If both are set, `MCP_JENKINS_ALLOW_TOOLS` takes precedence.
 export MCP_JENKINS_BLOCK_TOOLS="jenkins_trigger_build,jenkins_stop_build,jenkins_delete_build,jenkins_cancel_queue,jenkins_enable_job,jenkins_disable_job,jenkins_delete_job,jenkins_create_job,jenkins_update_job_config,jenkins_rename_job,jenkins_copy_job,jenkins_toggle_node_offline,jenkins_quiet_down,jenkins_cancel_quiet_down,jenkins_safe_restart,jenkins_replay_build"
 ```
 
+## 🔏 Diagnosis Detail
+
+By default, `jenkins_diagnose_build` returns log lines and the first line of each failing test's error. Both can hold data from your tests, such as an account name in `expected X, received Y`. To leave them out:
+
+```bash
+export MCP_JENKINS_DIAGNOSIS_DETAIL="names"
+```
+
+| Kept                                                 | Left out                                               |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| Job, stage, step and test names, and the build's URL | All log text, including the last lines                 |
+| Results, counts and line numbers                     | Error messages, from tests and from `error(...)` steps |
+| Common error types, such as `AssertionError`         | Any other error type, reported as not recognised       |
+|                                                      | Report links                                           |
+|                                                      | Anything in brackets in a test name                    |
+
+It is a server setting, not a tool argument: `tail` and `lines` have no effect on it. The default is `full`, and any other value stops the server from starting.
+
+**What it does not cover:**
+
+- **Names.** Data in a job, branch, stage or step name is returned, and so is data in a test name outside brackets, as in `refunds Ada 45.00`.
+- **The other tools.** `jenkins_get_test_results`, `jenkins_get_console_log` and `jenkins_get_artifact` still return everything. Others can hold data too, such as build parameters, job configuration and commit messages. Hide what you don't want with `MCP_JENKINS_BLOCK_TOOLS`, or list only what you do with `MCP_JENKINS_ALLOW_TOOLS`.
+- **The command line.** Anyone who can run `jenkins why` or `jenkins logs` sees the log.
+- **Access.** The Jenkins account can still read it all, and the server still downloads the logs to find the error lines. It only leaves them out of its answer.
+
+```bash
+export MCP_JENKINS_DIAGNOSIS_DETAIL="names"
+export MCP_JENKINS_ALLOW_TOOLS="jenkins_diagnose_build,jenkins_get_pipeline_stages,jenkins_get_recent_builds"
+```
+
 ## 💡 Examples
 
 **All CLI args:**
