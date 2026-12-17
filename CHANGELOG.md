@@ -4,6 +4,25 @@ All notable changes to this project are documented here.
 
 ---
 
+## [4.1.0] — 2026-12-17
+
+### ⚠️ Changed output
+
+- **`jenkins_diagnose_build` words its `summary` differently.** It now reads like `jenkins why` in jenkins-cli: `failed   Test, in npm test` instead of `stage Test  FAILED`, and `Tests · 2 of 3 failed` instead of `junit 2 failed of 3`. Check anything that searches this text. The fields returned are the same ([#953dcf2](https://github.com/kud/mcp-jenkins/commit/953dcf2785ee419cf90f9a4fa53c04e0c6d59569)).
+
+### ✨ Features
+
+- **You can leave log text out of a diagnosis.** With `MCP_JENKINS_DIAGNOSIS_DETAIL=names`, `jenkins_diagnose_build` returns names, counts, line numbers and common error types, without log text or error messages. It is off by default. It covers that tool only, and names can still hold data: [what it does not cover](https://github.com/kud/mcp-jenkins/blob/main/docs/configuration.mdx#-diagnosis-detail) ([#2406472](https://github.com/kud/mcp-jenkins/commit/2406472693bde1d606ae7e31a30acd4dd6e232a8)).
+
+### 🐛 Bug Fixes
+
+- `jenkins_diagnose_build` finds errors that carry their own name, such as `AssertionError:` and `TypeError:`. Such a step often had no error line before ([#017f5ec](https://github.com/kud/mcp-jenkins/commit/017f5ecd71ed64a624cd526b62a6de35075ea4c8)).
+- A test report that can't be read no longer fails the whole diagnosis ([#017f5ec](https://github.com/kud/mcp-jenkins/commit/017f5ecd71ed64a624cd526b62a6de35075ea4c8)).
+- A web page in place of a Jenkins answer, from a proxy for example, is now an error instead of an empty answer ([#017f5ec](https://github.com/kud/mcp-jenkins/commit/017f5ecd71ed64a624cd526b62a6de35075ea4c8)).
+- An aborted or running build no longer reads as a failure with nothing found ([#953dcf2](https://github.com/kud/mcp-jenkins/commit/953dcf2785ee419cf90f9a4fa53c04e0c6d59569)).
+
+---
+
 ## [4.0.1] — 2026-12-16
 
 ### 🐛 Bug Fixes
