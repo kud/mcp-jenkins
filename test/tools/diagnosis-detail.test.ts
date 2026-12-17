@@ -109,7 +109,7 @@ const diagnose = (input: Record<string, unknown> = {}) =>
 
 beforeEach(() => {
   const jobs = defaultJobs()
-  Object.assign(jobs[0].builds![0], build)
+  Object.assign(jobs[0].builds![0], structuredClone(build))
   fake = installFakeJenkins(jobs)
   client = makeClient()
   vi.stubEnv(SETTING, "names")
@@ -142,7 +142,7 @@ describe("jenkins_diagnose_build with the detail set to names", () => {
 
       failed   Unit, in npm test
                TypeError
-               line 2 of 6
+               line 1 of 6
 
       failed   Contract, in make contract
                No error line found in the log.
@@ -169,6 +169,27 @@ describe("jenkins_diagnose_build with the detail set to names", () => {
 
       Log text and error messages are left out by this server's settings."
     `)
+    expect(JSON.stringify(r)).not.toMatch(SECRETS)
+  })
+
+  it.each([
+    ["Error: DATA", "Error"],
+    ["AssertionError: DATA", "AssertionError"],
+    ["AssertionError [ERR_ASSERTION]: DATA", "AssertionError"],
+    ["TypeError: DATA", "TypeError"],
+    ["TypeError [ERR_INVALID_ARG_TYPE]: DATA", "TypeError"],
+    ["java.lang.AssertionError: DATA", "AssertionError"],
+    ["E   ValueError: DATA", "ValueError"],
+    ["RobinValeError: DATA", "Error type not recognised."],
+    ["RobinValeError [ERR_ROBIN_4512]: DATA", "Error type not recognised."],
+    ["com.robin.vale.PayError: DATA", "Error type not recognised."],
+  ])("reads the log line '%s' as a type only", async (line, type) => {
+    fake.jobs[0].builds![0].stepLogs!["11"] =
+      `${DATA}\n${line.replace("DATA", DATA)}\n    at ${DATA}\n`
+    const r = await diagnose()
+    expect(r.summary).toContain(
+      `failed   Unit, in npm test\n         ${type}\n         line 1 of 4`,
+    )
     expect(JSON.stringify(r)).not.toMatch(SECRETS)
   })
 
