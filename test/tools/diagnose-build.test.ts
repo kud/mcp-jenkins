@@ -30,29 +30,29 @@ describe("jenkins_diagnose_build", () => {
       url: `${BASE_URL}/job/app/3/`,
     })
     expect(r.summary).toMatchInlineSnapshot(`
-      "app #3  FAILURE
+      "app #3 · failed at Test
       https://jenkins.example.com/job/app/3/
 
-      stage Test  FAILED
-      step  npm test  FAILED
-        report https://reports.example.com/app/3
-        line 2 of 8
-          running 3 tests
-          PASS auth logs in
-          Error: expected 401, got 200
-              at auth.test.ts:12
-          Report Link: https://reports.example.com/app/3
-          2 failed
-          
-        last lines hidden (tail: true to show)
+      failed   Test, in npm test
+               running 3 tests
+               PASS auth logs in
+               Error: expected 401, got 200
+                   at auth.test.ts:12
+               Report Link: https://reports.example.com/app/3
+               2 failed
 
-      skipped (earlier failure): Deploy
+               line 2 of 8 · https://reports.example.com/app/3
 
-      junit 2 failed of 3
-        ✗ app.Auth.rejects bad token
-          expected 401, got 200
-        ✗ app.Cart.totals
-          expected 30, got 29"
+      not run  Deploy
+
+      Tests · 2 of 3 failed
+
+      failed   app.Auth.rejects bad token
+               expected 401, got 200
+      failed   app.Cart.totals
+               expected 30, got 29
+
+      The last lines of the log are hidden (tail: true to show)."
     `)
   })
 
@@ -64,8 +64,8 @@ describe("jenkins_diagnose_build", () => {
 
   it("shows the tail on request", async () => {
     const r = await diagnose({ jobName: "app", buildNumber: 3, tail: true })
-    expect(r.summary).toContain("  last lines\n")
-    expect(r.summary).not.toContain("last lines hidden")
+    expect(r.summary).toContain("  last lines:\n")
+    expect(r.summary).not.toContain("are hidden")
   })
 
   it("takes a build URL, branch slash included", async () => {
@@ -75,7 +75,10 @@ describe("jenkins_diagnose_build", () => {
       build: 4,
       result: "SUCCESS",
     })
-    expect(r.summary).toContain("no failing stage or test found")
+    expect(r.summary).toContain(
+      "repo/feature/x #4 · passed\n" +
+        `${BASE_URL}/job/repo/job/feature%2Fx/4/\n\nNothing failed.`,
+    )
   })
 
   it("names what is missing", async () => {
@@ -130,11 +133,12 @@ describe("formatDiagnosis", () => {
       ],
       tests: null,
     } as never)
-    expect(text).toContain("skipped (earlier failure): Publish")
-    expect(text).not.toContain("stage Publish")
+    expect(text).toBe(
+      "j #1 · failed at Build\n\nfailed   Build, in sh\n\nnot run  Publish\n\nThis build has no test report.",
+    )
   })
 
-  it("reads an error signal stage on one line", () => {
+  it("shows the message of an error signal, and nothing else of it", () => {
     const text = formatDiagnosis({
       ...base,
       result: "UNSTABLE",
@@ -156,8 +160,36 @@ describe("formatDiagnosis", () => {
       ],
       tests: { failed: 0, total: 12, first: [] },
     } as never)
-    expect(text).toContain("stage Lint  UNSTABLE  error signal: 3 lint errors")
-    expect(text).toContain("  the failing stages above are not in this report")
+    expect(text).toBe(
+      "j #1 · unstable at Lint\n\nunstable  Lint\n          3 lint errors\n\n" +
+        "Tests · 0 of 12 failed\n\nThe failing stages above are not in this report.",
+    )
+  })
+
+  it.each([
+    ["FAILURE", "failed", "Jenkins names no failing stage or test."],
+    ["ABORTED", "aborted", "Nothing failed. This build has no test report."],
+    [null, "running", "Nothing has failed so far."],
+  ])("says so when a %s build has nothing to show", (result, state, said) => {
+    const text = formatDiagnosis({
+      ...base,
+      result,
+      failedStages: [],
+      tests: null,
+      hints: ["build still running"],
+    } as never)
+    expect(text).toBe(`j #1 · ${state}\n\n${said}`)
+  })
+
+  it("does not call a report it could not read missing", () => {
+    const text = formatDiagnosis({
+      ...base,
+      failedStages: [{ name: "Build", status: "FAILED", steps: [] }],
+      tests: null,
+      hints: ["test report unavailable (HTTP 500)"],
+    } as never)
+    expect(text).toContain("Test report unavailable (HTTP 500).")
+    expect(text).not.toContain("no test report")
   })
 
   it("counts failed tests beyond the ones it lists", () => {
@@ -170,7 +202,7 @@ describe("formatDiagnosis", () => {
         first: [{ name: "a.b", error: "boom\nstack", stackHead: null }],
       },
     } as never)
-    expect(text).toContain("  ✗ a.b\n    boom\n  … 11 more")
+    expect(text).toContain("failed  a.b\n        boom\n\nand 11 more")
   })
 })
 
