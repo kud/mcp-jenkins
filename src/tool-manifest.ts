@@ -385,7 +385,8 @@ export const rawTools: Tool[] = [
     description:
       "Explain why a build failed, in one screen: each failing stage with its failing step, the error lines extracted from that step's log " +
       '("line N of M"), any report links it printed, and the failed JUnit tests. Stages skipped after an earlier failure are collapsed into one line. ' +
-      "Returns the same reading as `jenkins why` in jenkins-cli, as `summary`. Name the build by jobName (and buildNumber, default the last build) or by its url.",
+      "Returns the same reading as `jenkins why` in jenkins-cli, as `summary`. Name the build by jobName (and buildNumber, default the last build) or by its url. " +
+      "The server's settings can leave log text and error messages out; lines and tail then change nothing.",
     inputSchema: {
       type: "object",
       properties: {

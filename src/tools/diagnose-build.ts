@@ -1,8 +1,10 @@
+import type { DiagnoseBuildResult } from "@kud/jenkins"
 import { JenkinsClient } from "../lib/client.js"
-import { Errors } from "../common/index.js"
+import { Errors, loadDiagnosisDetail } from "../common/index.js"
 import { isNotFound } from "../lib/errors.js"
 import { buildNotFoundError, getLastBuild } from "../lib/builds.js"
 import { formatDiagnosis, parseBuildUrl } from "../lib/diagnosis.js"
+import { LEFT_OUT, namesOnly, namesOnlyError } from "../lib/diagnosis-names.js"
 
 export interface DiagnoseBuildInput {
   jobName?: string
@@ -12,7 +14,7 @@ export interface DiagnoseBuildInput {
   tail?: boolean
 }
 
-export const diagnoseBuild = async (
+const readDiagnosis = async (
   client: JenkinsClient,
   input: DiagnoseBuildInput,
 ) => {
@@ -33,20 +35,38 @@ export const diagnoseBuild = async (
     input.buildNumber ??
     Number((await getLastBuild(client, jobName)).id)
 
-  let d
   try {
-    d = await client.diagnoseBuild(jobName, build, { lines: input.lines ?? 80 })
+    return await client.diagnoseBuild(jobName, build, {
+      lines: input.lines ?? 80,
+    })
   } catch (err) {
     if (isNotFound(err) && typeof build === "number")
       throw await buildNotFoundError(client, jobName, build)
     if (isNotFound(err)) throw Errors.jobNotFound(jobName)
     throw err
   }
-  return {
-    job: d.job,
-    build: d.build,
-    result: d.result,
-    url: d.url,
-    summary: formatDiagnosis(d, { tail: input.tail === true }),
+}
+
+const answer = (d: DiagnoseBuildResult, summary: string) => ({
+  job: d.job,
+  build: d.build,
+  result: d.result,
+  url: d.url,
+  summary,
+})
+
+export const diagnoseBuild = async (
+  client: JenkinsClient,
+  input: DiagnoseBuildInput,
+) => {
+  if (loadDiagnosisDetail() === "full") {
+    const d = await readDiagnosis(client, input)
+    return answer(d, formatDiagnosis(d, { tail: input.tail === true }))
+  }
+  try {
+    const d = namesOnly(await readDiagnosis(client, input))
+    return answer(d, `${formatDiagnosis(d)}\n\n${LEFT_OUT}`)
+  } catch (err) {
+    throw namesOnlyError(err)
   }
 }

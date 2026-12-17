@@ -197,6 +197,23 @@ export const getInstanceNames = (): string[] => {
   return Array.from(cachedInstances.keys())
 }
 
+export type DiagnosisDetail = "full" | "names"
+
+/**
+ * How much jenkins_diagnose_build returns. Set here and not by a tool
+ * argument, so that a caller cannot lift it:
+ *   MCP_JENKINS_DIAGNOSIS_DETAIL=names
+ */
+export const loadDiagnosisDetail = (): DiagnosisDetail => {
+  const raw = process.env["MCP_JENKINS_DIAGNOSIS_DETAIL"]?.trim()
+  if (!raw) return "full"
+  if (raw !== "full" && raw !== "names")
+    throw new Error(
+      `Invalid MCP_JENKINS_DIAGNOSIS_DETAIL \`${raw}\` — it must be \`full\` or \`names\``,
+    )
+  return raw
+}
+
 export interface ToolFilter {
   allowlist: string[] | null
   blocklist: string[]
