@@ -229,7 +229,9 @@ export const rawTools: Tool[] = [
         },
         params: {
           type: "object",
-          description: "Optional build parameters as key-value pairs",
+          description:
+            "Optional build parameters as key-value pairs. Pass an array for a " +
+            'multi-value parameter (checkbox style, e.g. pt_checkbox): {"PLATFORM":["web","admin"]}.',
           additionalProperties: true,
         },
         useDefaults: {
