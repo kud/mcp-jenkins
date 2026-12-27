@@ -129,6 +129,21 @@ export MCP_JENKINS_DIAGNOSIS_DETAIL="names"
 export MCP_JENKINS_ALLOW_TOOLS="jenkins_diagnose_build,jenkins_get_pipeline_stages,jenkins_get_recent_builds"
 ```
 
+## 📥 Artifact Downloads
+
+`jenkins_download_artifact` saves an artifact to disk, so a large or binary file doesn't pass through the conversation. It is off until you choose a folder:
+
+```bash
+export MCP_JENKINS_DOWNLOAD_DIR="/home/ada/jenkins-artifacts"
+```
+
+- The path must be absolute, and the folder must exist.
+- Files are saved in that folder and nowhere else. The tool takes a file name, not a path.
+- An existing file is never overwritten, and a failed save leaves nothing behind.
+- Only your user account can read the saved file (macOS and Linux).
+
+A big file can take longer than the request timeout: raise `MCP_JENKINS_TIMEOUT_MS` if it does.
+
 ## 💡 Examples
 
 **All CLI args:**

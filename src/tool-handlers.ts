@@ -11,6 +11,7 @@ import { listJobs } from "./tools/list-jobs.js"
 import { getRecentBuilds } from "./tools/get-recent-builds.js"
 import { listArtifacts } from "./tools/list-artifacts.js"
 import { getArtifact } from "./tools/get-artifact.js"
+import { downloadArtifact } from "./tools/download-artifact.js"
 import { searchJobs } from "./tools/search-jobs.js"
 import { stopBuild } from "./tools/stop-build.js"
 import { deleteBuild } from "./tools/delete-build.js"
@@ -54,6 +55,7 @@ const handlers: Record<string, ToolHandler> = {
   jenkins_trigger_build: triggerBuild,
   jenkins_list_artifacts: listArtifacts,
   jenkins_get_artifact: getArtifact,
+  jenkins_download_artifact: downloadArtifact,
   jenkins_stop_build: stopBuild,
   jenkins_delete_build: deleteBuild,
   jenkins_get_test_results: getTestResults,
