@@ -13,6 +13,7 @@ import {
   McpError,
   loadAllJenkinsInstances,
   loadDiagnosisDetail,
+  loadDownloadDir,
   loadToolFilter,
   getInstanceNames,
   CliArgs,
@@ -145,6 +146,10 @@ Diagnosis Detail (via environment variable):
   and error types, without log text or error messages. Default: full.
   It covers that tool only: block the others with MCP_JENKINS_BLOCK_TOOLS.
 
+Artifact Downloads (via environment variable):
+  MCP_JENKINS_DOWNLOAD_DIR=<folder>  Let jenkins_download_artifact save files in
+  this existing folder, given as an absolute path, and nowhere else. Default: off.
+
 Examples:
   # Bearer token auth (via CLI)
   mcp-jenkins --url https://jenkins.example.com --bearer-token abc123
@@ -199,6 +204,7 @@ let defaultInstance: string
 
 try {
   logger.info("Diagnosis detail", { detail: loadDiagnosisDetail() })
+  logger.info("Artifact downloads", { folder: loadDownloadDir() ?? "off" })
   const instances = loadAllJenkinsInstances(cliArgs)
   for (const [name, env] of instances) {
     clients.set(name, createJenkinsClient(env))

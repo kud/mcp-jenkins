@@ -1,3 +1,4 @@
+import { isAbsolute } from "node:path"
 // Every request this server makes is bounded by one deadline, and this is it
 // when no caller overrides it. Raised from 10 s to 30 s in issue #18's
 // aftermath: a large or busy Jenkins can spend longer than 10 s just loading a
@@ -210,6 +211,20 @@ export const loadDiagnosisDetail = (): DiagnosisDetail => {
   if (raw !== "full" && raw !== "names")
     throw new Error(
       `Invalid MCP_JENKINS_DIAGNOSIS_DETAIL \`${raw}\` — it must be \`full\` or \`names\``,
+    )
+  return raw
+}
+
+/**
+ * The one folder jenkins_download_artifact may write to. Off when unset:
+ *   MCP_JENKINS_DOWNLOAD_DIR=/home/ada/jenkins-artifacts
+ */
+export const loadDownloadDir = (): string | null => {
+  const raw = process.env["MCP_JENKINS_DOWNLOAD_DIR"]?.trim()
+  if (!raw) return null
+  if (!isAbsolute(raw))
+    throw new Error(
+      `Invalid MCP_JENKINS_DOWNLOAD_DIR \`${raw}\` — it must be an absolute path`,
     )
   return raw
 }

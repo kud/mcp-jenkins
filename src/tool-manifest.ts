@@ -286,6 +286,36 @@ export const rawTools: Tool[] = [
     annotations: READ_ONLY,
   },
   {
+    name: "jenkins_download_artifact",
+    description:
+      "Save a build artifact to the folder set in MCP_JENKINS_DOWNLOAD_DIR, without returning its content. " +
+      "Use it for large or binary files. An existing file is never overwritten.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        jobName: {
+          type: "string",
+          description: "Name of the Jenkins job",
+        },
+        buildNumber: {
+          type: "number",
+          description: "Build number",
+        },
+        relativePath: {
+          type: "string",
+          description: 'Relative path to the artifact (e.g., "dist/app.jar")',
+        },
+        fileName: {
+          type: "string",
+          description:
+            "Name to save it under, without any folder. Defaults to the artifact's own name.",
+        },
+      },
+      required: ["jobName", "buildNumber", "relativePath"],
+    },
+    annotations: WRITE,
+  },
+  {
     name: "jenkins_stop_build",
     description: "Stop/abort a running build",
     inputSchema: {
