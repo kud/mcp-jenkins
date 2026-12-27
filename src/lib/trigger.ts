@@ -3,6 +3,19 @@ import { Errors } from "../common/index.js"
 import { statusOf } from "./errors.js"
 import { fetchParameterDefinitions } from "./jobs.js"
 
+// Extended Choice parameters that take several values. The plugin reads one
+// form field per value, and drops a joined "web,admin" without an error since
+// no choice has that name. Its choices are comma-separated, so none can hold a
+// comma: a joined string is safe to split. Every other type keeps one field:
+// Jenkins' own parameters and Active Choices refuse a repeated one.
+const TAKES_SEVERAL = new Set(["PT_CHECKBOX", "PT_MULTI_SELECT"])
+
+const formValue = (value: unknown, type = ""): string | string[] => {
+  if (!TAKES_SEVERAL.has(type.toUpperCase())) return String(value)
+  const values = Array.isArray(value) ? value : String(value).split(",")
+  return values.map((item) => String(item).trim())
+}
+
 export const triggerBuild = async (
   client: JenkinsClient,
   jobName: string,
@@ -24,6 +37,7 @@ export const triggerBuild = async (
   }))
   const isParameterized = defs.length > 0
   const defNameSet = new Set(defs.map((d) => d.name))
+  const typeOf = new Map(defs.map((d) => [d.name, d.type]))
 
   const unknown = passedKeys.filter((k) => !defNameSet.has(k))
   if (unknown.length > 0) {
@@ -61,7 +75,7 @@ export const triggerBuild = async (
       ? await client.triggerBuildWithParameters(
           jobName,
           Object.fromEntries(
-            Object.entries(passed).map(([k, v]) => [k, String(v)]),
+            Object.entries(passed).map(([k, v]) => [k, formValue(v, typeOf.get(k))]),
           ),
         )
       : await client.triggerBuild(jobName)
