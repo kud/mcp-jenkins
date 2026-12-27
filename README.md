@@ -1,37 +1,79 @@
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/kud/mcp-jenkins/HEAD/assets/icon.png" alt="" width="96" height="96" />
+
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white)
 ![npm](https://img.shields.io/npm/v/@kud/mcp-jenkins?style=flat-square&color=CB3837)
 ![MIT](https://img.shields.io/badge/licence-MIT-22C55E?style=flat-square)
 
-**Jenkins MCP server with bearer token authentication support**
+**Ask why your Jenkins build failed, and get the answer in one screen.**
+
+An MCP server for Claude, Cursor, VS Code and any other MCP client.
 
 <a href="https://kud.io/projects/mcp-jenkins">Website</a> · <a href="https://kud.io/projects/mcp-jenkins/docs">Documentation</a>
 
 </div>
 
+## Why did my build fail?
+
+> **You:** Why did the last build of `app` fail?
+
+Your assistant calls `jenkins_diagnose_build` and reads this, instead of the whole console log:
+
+```text
+app #3 · failed at Test
+https://jenkins.example.com/job/app/3/
+
+failed   Test, in npm test
+         running 3 tests
+         PASS auth logs in
+         Error: expected 401, got 200
+             at auth.test.ts:12
+         Report Link: https://reports.example.com/app/3
+         2 failed
+
+         line 2 of 8 · https://reports.example.com/app/3
+
+not run  Deploy
+
+Tests · 2 of 3 failed
+
+failed   app.Auth.rejects bad token
+         expected 401, got 200
+failed   app.Cart.totals
+         expected 30, got 29
+
+The last lines of the log are hidden (tail: true to show).
+```
+
+The failing stage, the error lines, the failed tests and the report link. You can also paste a build's URL.
+
 ## Features
 
-- **39 tools** — covers ~95% of the Jenkins API: jobs, builds, nodes, views, queue, plugins, and system operations
-- **Bearer token auth** — supports both classic API token and modern bearer token authentication
-- **Multiple instances** — connect to several Jenkins servers simultaneously using comma-separated env vars
-- **Pipeline awareness** — retrieve stage-by-stage pipeline status, console logs, test results, and build artefacts
-- **Failure diagnosis** — `jenkins_diagnose_build` reads a failed build in one screen: failing stages, the error lines from their logs, report links and failed tests
-- **Node management** — list agents, toggle nodes online/offline, and inspect system info without leaving your AI client
-- **Zero-install usage** — run directly via `npx --yes @kud/mcp-jenkins@latest` with no local setup required
+- **Failure diagnosis** — the failing stage, its error lines, the failed tests and the report links of a build, in one call
+- **Builds and pipelines** — trigger, stop and replay builds, follow each stage, read logs, test results and artefacts
+- **Jobs, queue and nodes** — search jobs in nested folders and multibranch pipelines, edit them, cancel queued builds, take agents offline
+- **Several Jenkins servers** — connect to more than one from a single config
+- **Your choice of tools** — expose only the ones you want, out of 39
+- **Every sign-in** — API token, bearer token or anonymous
+- **No MCP plugin on the server** — it runs on your machine and talks to the Jenkins REST API
 
 ## Install
 
+You need Node.js 22 or later, and a [Jenkins API token](https://kud.io/projects/mcp-jenkins/docs/authentication).
+
+With Claude Code:
+
 ```sh
-npm install -g @kud/mcp-jenkins
+claude mcp add --transport stdio --scope user jenkins \
+  --env MCP_JENKINS_URL=https://jenkins.example.com \
+  --env MCP_JENKINS_USER=your_username \
+  --env MCP_JENKINS_API_TOKEN=your_api_token \
+  -- npx --yes @kud/mcp-jenkins@latest
 ```
 
-Or use without installing via `npx` (see Usage below).
-
-## Usage
-
-Add the server to your MCP client config. The recommended approach uses environment variables:
+With any other client, add this to its MCP config:
 
 ```json
 {
@@ -40,7 +82,7 @@ Add the server to your MCP client config. The recommended approach uses environm
       "command": "npx",
       "args": ["--yes", "@kud/mcp-jenkins@latest"],
       "env": {
-        "MCP_JENKINS_URL": "https://pipeline.yourcompany.com",
+        "MCP_JENKINS_URL": "https://jenkins.example.com",
         "MCP_JENKINS_USER": "your_username",
         "MCP_JENKINS_API_TOKEN": "your_api_token"
       }
@@ -49,11 +91,24 @@ Add the server to your MCP client config. The recommended approach uses environm
 }
 ```
 
-For bearer token authentication, replace the env block with:
+The [installation guide](https://kud.io/projects/mcp-jenkins/docs/installation) covers Claude Desktop, Cursor, VS Code, Windsurf, GitHub Copilot and JetBrains.
+
+## Usage
+
+Ask in plain words:
+
+- "Why did this build fail? https://jenkins.example.com/job/app/3/"
+- "Which stage is the `deploy` build on?"
+- "Trigger `deploy` with ENV set to dev."
+- "What is waiting in the queue?"
+
+### Sign in with a bearer token
+
+Replace the env block with:
 
 ```json
 "env": {
-  "MCP_JENKINS_URL": "https://pipeline.yourcompany.com",
+  "MCP_JENKINS_URL": "https://jenkins.example.com",
   "MCP_JENKINS_BEARER_TOKEN": "your_bearer_token"
 }
 ```
@@ -66,7 +121,7 @@ Raise it with `MCP_JENKINS_TIMEOUT_MS`:
 
 ```json
 "env": {
-  "MCP_JENKINS_URL": "https://pipeline.yourcompany.com",
+  "MCP_JENKINS_URL": "https://jenkins.example.com",
   "MCP_JENKINS_BEARER_TOKEN": "your_bearer_token",
   "MCP_JENKINS_TIMEOUT_MS": "60000"
 }
@@ -75,13 +130,13 @@ Raise it with `MCP_JENKINS_TIMEOUT_MS`:
 Or on the command line:
 
 ```sh
-mcp-jenkins --url https://pipeline.yourcompany.com --bearer-token abc123 --timeout-ms 60000
+npx --yes @kud/mcp-jenkins@latest --url https://jenkins.example.com --bearer-token abc123 --timeout-ms 60000
 ```
 
 One value applies to every configured instance. To find out what your instance actually needs, time the call the server makes:
 
 ```sh
-time curl -u user:token 'https://pipeline.yourcompany.com/job/my-job/api/json'
+time curl -u user:token 'https://jenkins.example.com/job/my-job/api/json'
 ```
 
 ### Environment variables

@@ -1,7 +1,7 @@
 {
   "name": "@kud/mcp-jenkins",
   "version": "4.1.0",
-  "description": "Jenkins MCP server with bearer token authentication support",
+  "description": "Jenkins MCP server: ask why a build failed, follow pipelines, and trigger jobs from Claude, Cursor or any MCP client",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
