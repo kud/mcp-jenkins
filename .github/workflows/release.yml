@@ -4,6 +4,13 @@ on:
   push:
     tags:
       - "v*"
+  # By hand, from main: publishes the version in package.json, then tags it.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, as in package.json (e.g. 1.2.3)"
+        required: true
+        type: string
 
 jobs:
   publish:
@@ -17,7 +24,28 @@ jobs:
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
+      - name: Check the version asked for
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ASKED: ${{ inputs.version }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Run this from main, not $GITHUB_REF."; exit 1; }
+          actual=$(node -p "require('./package.json').version")
+          [ "$ASKED" = "$actual" ] || { echo "::error::Asked for $ASKED, but package.json says $actual."; exit 1; }
       - run: npm install -g npm@latest
       - run: npm install
       - run: npm run build
       - run: npm publish --access public
+
+  tag:
+    if: github.event_name == 'workflow_dispatch'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the published commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA"
