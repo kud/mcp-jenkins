@@ -229,7 +229,9 @@ export const rawTools: Tool[] = [
         },
         params: {
           type: "object",
-          description: "Optional build parameters as key-value pairs",
+          description:
+            "Optional build parameters as key-value pairs. " +
+            'Pass a list for a parameter that takes several values: {"PLATFORM": ["web", "admin"]}',
           additionalProperties: true,
         },
         useDefaults: {
