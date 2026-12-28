@@ -55,7 +55,7 @@ The failing stage, the error lines, the failed tests and the report link. You ca
 - **Builds and pipelines** — trigger, stop and replay builds, follow each stage, read logs, test results and artefacts
 - **Jobs, queue and nodes** — search jobs in nested folders and multibranch pipelines, edit them, cancel queued builds, take agents offline
 - **Several Jenkins servers** — connect to more than one from a single config
-- **Your choice of tools** — expose only the ones you want, out of 39
+- **Your choice of tools** — expose only the ones you want, out of 40
 - **Every sign-in** — API token, bearer token or anonymous
 - **No MCP plugin on the server** — it runs on your machine and talks to the Jenkins REST API
 
@@ -153,6 +153,7 @@ time curl -u user:token 'https://jenkins.example.com/job/my-job/api/json'
 | `MCP_JENKINS_ALLOW_TOOLS`      | Comma-separated tool names: expose only these tools.                                                                                          | All tools        |
 | `MCP_JENKINS_BLOCK_TOOLS`      | Comma-separated tool names: hide these tools (ignored when the allowlist is set).                                                             | All tools        |
 | `MCP_JENKINS_DIAGNOSIS_DETAIL` | `names`: `jenkins_diagnose_build` leaves out log text and error messages. [What it does not cover](docs/configuration.mdx#-diagnosis-detail). | `full`           |
+| `MCP_JENKINS_DOWNLOAD_DIR`     | Absolute path of the one folder `jenkins_download_artifact` may save files in.                                                                | Off              |
 
 ### Tools
 
@@ -160,7 +161,7 @@ time curl -u user:token 'https://jenkins.example.com/job/my-job/api/json'
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Job operations**      | `jenkins_list_jobs`, `jenkins_search_jobs`, `jenkins_get_job_status`, `jenkins_get_job_parameters`, `jenkins_enable_job`, `jenkins_disable_job`, `jenkins_delete_job`, `jenkins_get_job_config`, `jenkins_create_job`, `jenkins_update_job_config`, `jenkins_rename_job`, `jenkins_copy_job` |
 | **Build operations**    | `jenkins_get_build_status`, `jenkins_get_recent_builds`, `jenkins_trigger_build`, `jenkins_stop_build`, `jenkins_delete_build`, `jenkins_replay_build`, `jenkins_get_console_log`, `jenkins_get_build_changes`, `jenkins_get_pipeline_stages`, `jenkins_diagnose_build`                      |
-| **Testing & artefacts** | `jenkins_get_test_results`, `jenkins_list_artifacts`, `jenkins_get_artifact`                                                                                                                                                                                                                 |
+| **Testing & artefacts** | `jenkins_get_test_results`, `jenkins_list_artifacts`, `jenkins_get_artifact`, `jenkins_download_artifact`                                                                                                                                                                                    |
 | **Queue management**    | `jenkins_get_queue`, `jenkins_cancel_queue`                                                                                                                                                                                                                                                  |
 | **System & nodes**      | `jenkins_list_nodes`, `jenkins_get_node`, `jenkins_toggle_node_offline`, `jenkins_get_system_info`, `jenkins_get_version`, `jenkins_get_plugins`, `jenkins_quiet_down`, `jenkins_cancel_quiet_down`                                                                                          |
 | **Views**               | `jenkins_list_views`, `jenkins_get_view`                                                                                                                                                                                                                                                     |

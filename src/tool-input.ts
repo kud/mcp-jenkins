@@ -89,6 +89,20 @@ export const checkJobName = (value: unknown, field = "jobName") => {
   return value
 }
 
+// A file name only: no folder, no drive or stream (":"), on any system.
+export const checkFileName = (value: unknown, field = "fileName") => {
+  if (typeof value !== "string" || value.trim() === "")
+    throw Errors.invalidInput(`${field} must be a non-empty string`)
+  if (
+    CONTROL_CHARS.test(value) ||
+    /[/\\:]/.test(value) ||
+    value === "." ||
+    value === ".."
+  )
+    throw Errors.invalidInput(`${field} must be a file name, without a folder`)
+  return value
+}
+
 // Node and view names are one encoded segment each: only "." and ".." escape.
 const checkSingleName = (value: unknown, field: string) => {
   if (typeof value !== "string" || value.trim() === "")

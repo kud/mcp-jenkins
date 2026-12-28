@@ -14,7 +14,7 @@ export interface GetArtifactInput {
   relativePath: string
 }
 
-export const getArtifact = async (
+export const fetchArtifact = async (
   client: JenkinsClient,
   input: GetArtifactInput,
 ) => {
@@ -24,18 +24,30 @@ export const getArtifact = async (
   const buildNumber = parseBuildNumber(input.buildNumber) as number
   const relativePath = checkArtifactPath(input.relativePath)
   try {
-    const buf = await client.downloadArtifact(jobName, buildNumber, relativePath)
-    return {
-      fileName: relativePath.split("/").pop() || relativePath,
+    const content = await client.downloadArtifact(
+      jobName,
+      buildNumber,
       relativePath,
-      size: buf.length,
-      base64: buf.toString("base64"),
-    }
+    )
+    return { relativePath, content }
   } catch (err) {
     if (isNotFound(err)) {
       const missing = await subResource404Error(client, jobName, buildNumber)
       throw missing ?? Errors.artifactNotFound(relativePath)
     }
     throw err
+  }
+}
+
+export const getArtifact = async (
+  client: JenkinsClient,
+  input: GetArtifactInput,
+) => {
+  const { relativePath, content } = await fetchArtifact(client, input)
+  return {
+    fileName: relativePath.split("/").pop() || relativePath,
+    relativePath,
+    size: content.length,
+    base64: content.toString("base64"),
   }
 }
