@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ---
 
+## [4.2.0] — 2026-12-28
+
+### ✨ Features
+
+- **You can save an artifact to disk.** `jenkins_download_artifact` writes it to the folder named in `MCP_JENKINS_DOWNLOAD_DIR`, so a large or binary file no longer has to come back as base64. The tool is off until you set that folder, writes nowhere else, and never overwrites a file. Thanks to Martin Blom ([#dd4564d](https://github.com/kud/mcp-jenkins/commit/dd4564d1bd1ff62091e4a20c9605ae1fc4141b38)).
+
+### 🐛 Bug Fixes
+
+- **Ticked boxes reach Jenkins.** `jenkins_trigger_build` sent the values of an Extended Choice checkbox or multi-select as one joined value, which Jenkins dropped without an error. Each value is now sent on its own. Thanks to phk422 ([#5ec9233](https://github.com/kud/mcp-jenkins/commit/5ec923346d9dd2840ae20913806dd5d8c8692d4d)).
+
+---
+
 ## [4.1.0] — 2026-12-17
 
 ### ⚠️ Changed output
