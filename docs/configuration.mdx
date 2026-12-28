@@ -23,7 +23,7 @@ The server uses a **2-tier priority system** for configuration (highest to lowes
 
 ## ⏱️ Request Timeout
 
-Every request the server makes is bounded by one deadline, **10 000 ms** by default. It is the server that gives up, not Jenkins — so a slow instance surfaces as `Jenkins request timed out` even though nothing was refused.
+Every request the server makes is bounded by one deadline, **30 000 ms** by default. It is the server that gives up, not Jenkins — so a slow instance surfaces as `Jenkins request timed out` even though nothing was refused.
 
 ```bash
 export MCP_JENKINS_TIMEOUT_MS="30000"
